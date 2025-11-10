@@ -1,0 +1,31 @@
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+
+client_id = "e421b63c6b0bab32061bc91a6c0d4fda"
+name = "GokartsManager"
+application_url = "https://api-shopify.turbokarting.co"
+embedded = true
+
+[build]
+automatically_update_urls_on_dev = true
+
+[webhooks]
+api_version = "2026-01"
+
+[[webhooks.subscriptions]]
+topics = ["app/uninstalled"]
+uri = "/webhooks/app/uninstalled"
+
+[[webhooks.subscriptions]]
+topics = ["app/scopes_update"]
+uri = "/webhooks/app/scopes_update"
+
+[access_scopes]
+# Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
+scopes = "write_products"
+
+[auth]
+redirect_urls = [
+	"https://83.6.219.188:3000/auth/callback",
+	"https://83.6.219.188:3000/auth/shopify/callback",
+	"https://83.6.219.188:3000/api/auth/callback"
+]

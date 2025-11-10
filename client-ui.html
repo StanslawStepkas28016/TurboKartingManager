@@ -1,0 +1,347 @@
+<div id="weather-widget" class="weather-weather">
+	<div class="weather-card" id="weather-card" style="display:none;">
+		<div class="weather-row">
+			<img id="weather-icon" class="weather-icon" alt="Ikona pogody" width="56" height="56">
+			<div class="weather-main">
+				<div class="weather-top">
+					<span id="weather-city" class="weather-city">—</span>
+					<span class="weather-dot">•</span>
+					<span id="weather-date" class="weather-date">—</span>
+				</div>
+				<div class="weather-temp">
+					<span id="weather-t" class="weather-t">--</span><span class="weather-unit">°C</span>
+				</div>
+				<div id="weather-desc" class="weather-desc">—</div>
+			</div>
+		</div>
+
+		<div class="weather-stats">
+			<div class="weather-chip">
+				<span id="label-feels">Odczuwalna</span><strong><span id="weather-feel">--</span>°C</strong>
+			</div>
+			<div class="weather-chip">
+				<span id="label-humidity">Wilgotność</span><strong><span id="weather-hum">--</span>%</strong>
+			</div>
+			<div class="weather-chip">
+				<span id="label-wind">Wiatr</span><strong><span id="weather-wind">--</span> m/s</strong>
+			</div>
+		</div>
+	</div>
+
+	<div id="weather-loading" class="weather-loading">Ładowanie pogody…</div>
+	<div id="weather-error" class="weather-error" style="display:none;">Nie udało się pobrać danych o pogodzie</div>
+</div>
+
+<style>
+	.weather-weather {
+		--accent: #000000;
+		--ink: #0e0e0e;
+		--muted: rgba(0, 0, 0, .62);
+		--soft: rgba(0, 0, 0, .08);
+		--chip: rgba(0, 0, 0, .04);
+
+		--card-w: min(960px, 96vw);
+		--radius: 26px;
+		--pad: 36px;
+
+		margin: 56px auto;
+		width: var(--card-w);
+		color: var(--ink) !important;
+		font: 20px/1.7 "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+		letter-spacing: .2px;
+	}
+
+	.weather-card {
+		background: #fff !important;
+		border: 1px solid #000000 !important;
+		border-radius: var(--radius);
+		padding: var(--pad);
+		box-shadow: 0 20px 60px rgba(0, 0, 0, .12),
+		0 2px 10px rgba(0, 0, 0, .04) !important;
+		transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease;
+	}
+
+	.weather-card:hover {
+		transform: translateY(-6px);
+		box-shadow: 0 28px 72px rgba(0, 0, 0, .16),
+		0 6px 16px rgba(0, 0, 0, .06) !important;
+		border-color: rgba(0, 0, 0, .14) !important;
+	}
+
+	.weather-row {
+		display: flex;
+		gap: 28px;
+		align-items: center;
+	}
+
+	.weather-icon {
+		flex: 0 0 auto;
+		width: 120px;
+		height: 120px;
+		filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .18));
+	}
+
+	.weather-main {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.weather-top {
+		display: flex;
+		gap: 14px;
+		align-items: baseline;
+		color: var(--muted);
+		font-size: 22px;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.weather-city {
+		font-weight: 800;
+		color: var(--accent);
+		font-size: 24px;
+		letter-spacing: .3px;
+	}
+
+	.weather-dot {
+		opacity: .45;
+	}
+
+	.weather-date {
+		opacity: .8;
+	}
+
+	.weather-temp {
+		display: flex;
+		align-items: baseline;
+		gap: 10px;
+		margin-top: 12px;
+	}
+
+	.weather-t {
+		font-size: 78px;
+		font-weight: 900;
+		color: var(--accent);
+		line-height: 1;
+		letter-spacing: -1px;
+	}
+
+	.weather-unit {
+		font-size: 32px;
+		opacity: .85;
+	}
+
+	.weather-desc {
+		text-transform: capitalize;
+		color: var(--muted);
+		margin-top: 12px;
+		font-size: 24px;
+	}
+
+	.weather-stats {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 22px;
+		margin-top: 34px;
+	}
+
+	.weather-chip {
+		background: var(--chip);
+		border: 1px solid var(--soft);
+		border-radius: 16px;
+		padding: 20px 22px;
+		transition: background .3s ease, transform .2s ease, border-color .3s ease, box-shadow .3s ease;
+		box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .04);
+	}
+
+	.weather-chip:hover {
+		background: color-mix(in oklab, var(--accent) 14%, white);
+		border-color: color-mix(in oklab, var(--accent) 45%, rgba(0, 0, 0, .18));
+		transform: translateY(-3px);
+		box-shadow: 0 8px 18px rgba(0, 0, 0, .08);
+	}
+
+	.weather-chip span {
+		display: block;
+		font-size: 15px;
+		color: var(--muted);
+		margin-bottom: 6px;
+	}
+
+	.weather-chip strong {
+		font-size: 24px;
+		color: var(--ink);
+	}
+
+	.weather-loading,
+	.weather-error {
+		padding: 18px;
+		text-align: center;
+		border-radius: 16px;
+		font-size: 18px;
+	}
+
+	.weather-loading {
+		color: var(--ink);
+		background: #f6f6f6;
+		border: 1px dashed rgba(0, 0, 0, .18);
+	}
+
+	.weather-error {
+		color: #b40000;
+		background: #ffeaea;
+		border: 1px solid #ffc0c0;
+	}
+
+	@media (max-width: 600px) {
+		.weather-icon {
+			width: 80px;
+			height: 80px;
+		}
+
+		.weather-t {
+			font-size: 52px;
+		}
+
+		.weather-stats {
+			grid-template-columns: 1fr 1fr;
+		}
+	}
+</style>
+
+<script>
+	const API_KEY = '1f4a60bfd158d5d7d477d8e6c9168c92';
+	const CONFIG = {
+		city: '{{ section.settings.city }}',
+		country: '{{ section.settings.country }}',
+		units: 'metric',
+		lang: '{{ section.settings.lang }}',
+	};
+
+	function setLabelTexts() {
+		const elFeels = document.getElementById('label-feels');
+		const elHum = document.getElementById('label-humidity');
+		const elWind = document.getElementById('label-wind');
+
+		if (elFeels) elFeels.textContent = {
+		{
+			"weather-widget.feels-like" | t
+		}
+	}
+		;
+		if (elHum) elHum.textContent = {
+		{
+			"weather-widget.humidity" | t
+		}
+	}
+		;
+		if (elWind) elWind.textContent = {
+		{
+			"weather-widget.wind" | t
+		}
+	}
+		;
+	}
+
+	function themeBy(main) {
+		const map = {
+			Clear: ['#0ea5e9', '#2563eb'],
+			Clouds: ['#4f46e5', '#7c3aed'],
+			Rain: ['#475569', '#334155'],
+			Snow: ['#60a5fa', '#93c5fd'],
+			Mist: ['#334155', '#475569'],
+			Fog: ['#334155', '#475569'],
+			Drizzle: ['#64748b', '#475569'],
+			Thunderstorm: ['#1f2937', '#111827'],
+		};
+		return map[main] || map.Clouds;
+	}
+
+	async function getWeather() {
+		setLabelTexts();
+		const elLoad = document.getElementById('weather-loading');
+		const elCard = document.getElementById('weather-card');
+		const elErr = document.getElementById('weather-error');
+
+		try {
+			const url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(
+				CONFIG.city
+			)},${encodeURIComponent(CONFIG.country)}&units=${CONFIG.units}&lang=${CONFIG.lang}&appid=${API_KEY}`;
+
+			const r = await fetch(url);
+
+			if (!r.ok) {
+				throw new Error('HTTP ' + r.status);
+			}
+
+			const d = await r.json();
+
+			document.getElementById('weather-city').textContent = `${d.name}`;
+			document.getElementById('weather-date').textContent = new Date().toLocaleDateString(CONFIG.lang, {
+				weekday: 'long',
+				day: 'numeric',
+				month: 'long',
+			});
+			document.getElementById('weather-t').textContent = Math.round(d.main.temp);
+			document.getElementById('weather-feel').textContent = Math.round(d.main.feels_like);
+			document.getElementById('weather-hum').textContent = d.main.humidity ?? '—';
+			document.getElementById('weather-wind').textContent = (d.wind?.speed ?? 0).toFixed(1);
+			document.getElementById('weather-desc').textContent = d.weather?.[0]?.description || '';
+
+			const icon = d.weather?.[0]?.icon;
+
+			if (icon) {
+				const img = document.getElementById('weather-icon');
+				img.src = `https://openweathermap.org/img/wn/${icon}@2x.png`;
+				img.alt = d.weather?.[0]?.description || 'Weather icon';
+			}
+
+			const root = document.querySelector('.weather-card');
+			root.style.background = 'linear-gradient(180deg, #0d0d0d, #1a1a1a)';
+
+			elLoad.style.display = 'none';
+			elCard.style.display = 'block';
+		} catch (e) {
+			console.error(e);
+			elLoad.style.display = 'none';
+			elErr.style.display = 'block';
+		}
+	}
+
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', getWeather);
+	} else {
+		getWeather();
+	}
+</script>
+
+{% schema %}
+{
+"name": "Widget Pogody",
+"settings": [
+{
+"type": "text",
+"id": "city",
+"label": "Miasto",
+"default": "Warsaw",
+"info": "Nazwa miasta po angielsku"
+},
+{
+"type": "text",
+"id": "country",
+"label": "Kod kraju",
+"default": "PL",
+"info": "Dwuliterowy kod kraju (PL, GB, itp.)"
+},
+{
+"type": "text",
+"id": "lang",
+"label": "Język",
+"default": "pl",
+"info": "Kod języka (pl, en)"
+}
+],
+"presets": [{ "name": "Widget Pogody" }]
+}
+{% endschema %}

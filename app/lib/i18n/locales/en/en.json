@@ -1,0 +1,44 @@
+{
+	"Shared": {
+		"instructions": "Instructions",
+		"server-error": "Server error."
+	},
+	"App": {
+		"see-all-gokarts-crumb": "See all gokarts",
+		"add-a-gokart-crumb": "Add a gokart"
+	},
+	"SeeAllGokarts": {
+		"instructions": "This page lets you see the currently riding gokarts, those gokarts you visible here, will be\n\t\t\t\tdisplayed\n\t\t\t\tto\n\t\t\t\tclients which visit our website.",
+		"information-pt-1": "No gokarts found on the track, refer to the following section in order to add one",
+		"information-pt-2": "Add a gokart",
+		"search": "Searching by additional notes",
+		"order-by": "Order by",
+		"gokart-number": "Number",
+		"gokart-horsepower": "Horsepower",
+		"gokart-ride-time": "Ride time",
+		"gokart-ride-start-time": "Ride start time",
+		"gokart-is-riding": "Status",
+		"gokart-additional-note": "Additional note",
+		"gokart-action": "Actions",
+		"gokart-on-track": "On track",
+		"gokart-off-track": "Off track"
+	},
+	"AddAGokart": {
+		"instructions": "This page lets you add gokarts which will be visible to clients and in the",
+		"number-label": "Number",
+		"number-details-v1": "Number on gokart sticker (list displays all gokarts which are off the track).",
+		"number-details-v2": "Number on gokart sticker (add a new gokart, all gokarts are on the track.",
+		"horsepower-label": "Power",
+		"horsepower-details": "Current horsepower of the specified gokart.",
+		"ride-time-label": "Ride time",
+		"ride-time-details": "Time for which the gokart has entered the track.",
+		"ride-time-mins": "mins",
+		"additional-note-label": "Additional note",
+		"submit-btn": "Submit",
+		"error-all-fields-required": "All fields are required.",
+		"error-gokart-horsepower": "Gokart horsepower must be between 1-25 horsepower.",
+		"error-gokart-already-on-track": "Gokart is already on track.",
+		"error-fallback": "Failed to add gokart.",
+		"success-adding-gokart": "Successfully added a gokart."
+	}
+}

@@ -1,0 +1,44 @@
+{
+	"Shared": {
+		"instructions": "Instrukcja",
+		"server-error": "Błąd serwera."
+	},
+	"App": {
+		"see-all-gokarts-crumb": "Zobacz wszystkie gokarty",
+		"add-a-gokart-crumb": "Dodaj gokarta"
+	},
+	"SeeAllGokarts": {
+		"instructions": "Ta strona pozwala Tobie zobaczyć gokarty, które są obecne na torze. Gokarty, które są tutaj widoczne, będa widoczne dla klientów, którzy odwiedzą naszą stronę.",
+		"information-pt-1" : "Nie znaleziono gokartów, możesz dodać takiego gokarta w sekcji",
+		"information-pt-2" : "Dodaj gokarta",
+		"search": "Szukaj po dodatkowych notatkach",
+		"order-by": "Sortuj po",
+		"gokart-number": "Numer",
+		"gokart-horsepower": "Moc",
+		"gokart-ride-time": "Czas przejazdu",
+		"gokart-ride-start-time": "Czas rozpoczęcia przejazdu",
+		"gokart-is-riding": "Status",
+		"gokart-additional-note": "Dodatkowa notatka",
+		"gokart-action": "Akcje",
+		"gokart-on-track": "Na torze",
+		"gokart-off-track": "Poza torem"
+	},
+	"AddAGokart" : {
+		"instructions" : "Ta strona pozwala dodawać gokarty widoczne dla klientów oraz w sekcji",
+		"number-label" : "Numer",
+		"number-details-v1" : "Numer na naklejce gokarta (na liście są gokarty, które nie jeżdżą teraz na torze).",
+		"number-details-v2" : "Numer na naklejce gokarta (wprowadź nowego gokarta, wszystkie jeżdżą po torze).",
+		"horsepower-label" : "Moc",
+		"horsepower-details" : "Obecna moc danego gokarta (w KM).",
+		"ride-time-label" : "Czas przejazdu",
+		"ride-time-details" : "Czas przejazdu gokarta.",
+		"ride-time-mins" : "minut",
+		"additional-note-label" : "Dodatkowa notatka",
+		"submit-btn" : "Prześlij",
+		"error-all-fields-required": "Wszystkie pola są wymagane.",
+		"error-gokart-horsepower": "Moc gokarta musi być w przedziale 1-25 KM.",
+		"error-gokart-already-on-track": "Gokart jest już na torze.",
+		"error-fallback": "Dodawanie gokarta się nie powiodło.",
+		"success-adding-gokart": "Dodano gokarta."
+	}
+}
