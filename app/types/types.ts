@@ -1,17 +1,27 @@
 export type ActionData = | { success: true; message: string } | { success: false; error: string };
 
-export type Gokart = {
+export type GokartDto = {
 	idGokart: string,
 	number: number,
 	horsePower: number,
-	rideTime: number,
-	rideStartTime: string,
-	isRiding: boolean,
-	additionalNote: string,
+	gokartStatusName: string,
+	mechanicalNote: string,
+	isEligibleForChangingData: string
+}
+
+export enum GokartStatusNames {
+	Available = "Available",
+	AtService = "At service",
+}
+
+export enum RideStatusName {
+	InProgress = "In progress",
+	WaitingForFinish = "Waiting for finish",
+	Finished = "Finished",
 }
 
 export type GokartsPaged = {
-	items: Gokart[],
+	items: GokartDto[],
 	page: number,
 	pageSize: number,
 	totalCount: number,
@@ -19,6 +29,26 @@ export type GokartsPaged = {
 	hasPreviousPage: boolean,
 }
 
-export type GokartNumbersList = {
-	gokartNumbersList: number[]
+export type NonRidingGokartsNonPaged = {
+	nonRidingGokarts: GokartDto[],
+}
+
+export type RideDto = {
+	idRide: string,
+	idGokart: string,
+	number: number,
+	horsePowerPerRide: number,
+	rideTime: number,
+	rideStartTime: string,
+	calculatedRideStatus: string,
+	employeeNote: string,
+}
+
+export type RidesPaged = {
+	items: RideDto[],
+	page: number,
+	pageSize: number,
+	totalCount: number,
+	hasNextPage: boolean,
+	hasPreviousPage: boolean,
 }

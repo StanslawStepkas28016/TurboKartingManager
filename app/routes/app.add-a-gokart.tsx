@@ -1,33 +1,11 @@
-import {ActionFunction, Form, LoaderFunctionArgs, useActionData, useLoaderData, useNavigate} from "react-router";
+import {ActionFunction, Form, useActionData, useNavigate} from "react-router";
 import {axiosInstance} from "../lib/axios";
 import {useEffect} from "react";
-import {ActionData, GokartNumbersList} from "../types/types";
-import {authenticate} from "../shopify.server";
+import {ActionData} from "../types/types";
 import {useTranslation} from "react-i18next";
 
-export const loader = async ({request}: LoaderFunctionArgs) => {
-	await authenticate.admin(request);
-
-	const authHeader = request.headers.get("Authorization");
-	const sessionToken = authHeader?.replace("Bearer ", "");
-
-	try {
-		const response = await axiosInstance
-			.get("gokarts/available", {
-				headers: {
-					'Authorization': `Bearer ${sessionToken}`
-				}
-			});
-
-		return response.data as GokartNumbersList;
-	} catch (e) {
-		console.error(e);
-		return {gokartNumbersList: []} as GokartNumbersList;
-	}
-};
-
 export const action: ActionFunction = async ({request}) => {
-	// Extract the session token from shopify's frontend to shopify's backend (implicitly added).
+	// Extract the session token from shopify's frontend to shopify's backend (implicitly added to each requests from React's client to backend).
 	const authHeader = request.headers.get("Authorization");
 	const sessionToken = authHeader?.replace("Bearer ", "");
 
@@ -37,10 +15,9 @@ export const action: ActionFunction = async ({request}) => {
 	// Validate required fields
 	const number = formData.get("number");
 	const horsePower = formData.get("horsePower");
-	const rideTime = formData.get("rideTime");
-	const additionalNote = formData.get("additionalNote");
+	const mechanicalNote = formData.get("mechanicalNote");
 
-	if (!number || !horsePower || !rideTime || !additionalNote) {
+	if (!number || !horsePower || !mechanicalNote) {
 		return {
 			success: false,
 			error: "AddAGokart.error-all-fields-required"
@@ -51,8 +28,7 @@ export const action: ActionFunction = async ({request}) => {
 		await axiosInstance.post("gokarts", {
 				number: number,
 				horsePower: horsePower,
-				rideTime: rideTime,
-				additionalNote: additionalNote
+				mechanicalNote: mechanicalNote
 			},
 			{
 				headers: {
@@ -67,16 +43,10 @@ export const action: ActionFunction = async ({request}) => {
 	} catch (e: any) {
 		const error = e.response.data.ExceptionMessage || "Failed to add gokart.";
 
-		console.log(error);
-		
 		let key = "AddAGokart.error-fallback";
 
-		if (error.includes("already on track.")) {
-			key = "AddAGokart.error-gokart-already-on-track"
-		}
-
-		if (error.includes("1 and 25.")) {
-			key = "AddAGokart.error-gokart-horsepower"
+		if (error.includes("already exists")) {
+			key = "AddAGokart.error-gokart-number-taken"
 		}
 
 		return {
@@ -86,20 +56,17 @@ export const action: ActionFunction = async ({request}) => {
 	}
 };
 
-export default function AdditionalPage() {
+export default function AddAGokartPage() {
 	const {t} = useTranslation();
 
-	// For fetching available gokarts numbers.
-	const data = useLoaderData<typeof loader>();
-
-	// For adding a gokart.
+	/* Form related. */
 	const actionData = useActionData<ActionData>();
 	const navigate = useNavigate();
 
 	useEffect(() => {
 		if (actionData?.success) {
 			const timer = setTimeout(() => {
-				navigate("/app");
+				navigate("/app/see-all-gokarts");
 			}, 2000);
 
 			return () => clearTimeout(timer);
@@ -107,66 +74,45 @@ export default function AdditionalPage() {
 	}, [actionData, navigate]);
 
 	return (
-		<s-page heading={t("App.add-a-gokart-crumb")}>
+		<s-page heading={t("Navigation.add-a-gokart-crumb")}>
 			<s-section heading={t("Shared.instructions")}>
-				{t("AddAGokart.instructions")} <b>{t("App.see-all-gokarts-crumb")}</b>.
+				{t("AddAGokart.instructions")} <b>{t("Navigation.see-all-rides-crumb")}</b>.
 			</s-section>
 
 			<Form method="post">
 				<s-stack gap="base large" alignItems="center" padding="small large-500 small large-500">
-					{/* Displaying a select component only if there are available gokarts,s
-					  * otherwise, the user must add a gokart with a specified number. */}
-					{
-						data.gokartNumbersList.length > 0 ? (
-							<s-select
-								name="number"
-								label={t("AddAGokart.number-label")}
-								details={t("AddAGokart.number-details-v1")}
-								required
-							>
-								{data.gokartNumbersList?.map(n => (
-									<s-option key={n} value={String(n)}>
-										{n}
-									</s-option>
-								))}
-							</s-select>
-						):(
-							<s-number-field
-								name="number"
-								label={t("AddAGokart.number-label")}
-								details={t("AddAGokart.number-details-v2")}
-								required
-							/>
-						)
-					}
-
 					<s-number-field
+						name="number"
+						label={t("AddAGokart.number-label")}
+						details={t("AddAGokart.number-details-v1")}
+						required
+					/>
+
+					<s-select
 						name="horsePower"
 						label={t("AddAGokart.horsepower-label")}
 						details={t("AddAGokart.horsepower-details")}
 						required
-						defaultValue="1"
-					/>
-
-					<s-select
-						name="rideTime"
-						label={t("AddAGokart.ride-time-label")}
-						details={t("AddAGokart.ride-time-details")}
-						required
 					>
-						<s-option value="30">30 {t("AddAGokart.ride-time-mins")}</s-option>
-						<s-option value="60">60 {t("AddAGokart.ride-time-mins")}</s-option>
+						{
+							Array.from({length: 25}).map((it, index) => {
+									const indexVal = index + 1;
+									return (<s-option key={indexVal} value={String(indexVal)}>{indexVal}</s-option>);
+								}
+							)
+						}
 					</s-select>
 
 					<s-text-area
-						name="additionalNote"
-						label={t("AddAGokart.additional-note-label")}
+						name="mechanicalNote"
+						label={t("AddAGokart.mechanical-note-label")}
+						placeholder={t("AddAGokart.mechanical-note-placeholder")}
 						required
 					/>
 
 					<s-stack padding="small-100">
 						<s-button variant="primary" type="submit">
-							{t("AddAGokart.submit-btn")}
+							{t("Shared.submit-btn")}
 						</s-button>
 					</s-stack>
 				</s-stack>

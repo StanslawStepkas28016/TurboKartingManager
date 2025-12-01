@@ -43,8 +43,10 @@ function AppContent() {
 	return (
 		<>
 			<s-app-nav>
-				<s-link href="/app">{t("App.see-all-gokarts-crumb")}</s-link>
-				<s-link href="/app/add-a-gokart">{t("App.add-a-gokart-crumb")}</s-link>
+				<s-link href="/app/add-a-gokart">{t('Navigation.add-a-gokart-crumb')}</s-link>
+				<s-link href="/app/see-all-gokarts">{t('Navigation.see-all-gokarts-crumb')}</s-link>
+				<s-link href="/app/add-a-ride">{t('Navigation.add-a-ride-crumb')}</s-link>
+				<s-link href="/app/see-all-rides">{t('Navigation.see-all-rides-crumb')}</s-link>
 			</s-app-nav>
 			<Outlet/>
 		</>
