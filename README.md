@@ -57,7 +57,7 @@ using the `date-fns` client library.
 - **Client UI**, allows seeing all currently riding gokarts, it is a page within the Shopify Store, the client code is
   stored as a `.liquid` file which allows JS and HTML usage. The code is located here [client-ui](client-ui.html). It is
   also fully translated, using the Shopify's translation **Storefront locale files**, as well as localized using the
-  `date-fns` for dates, served as a minified library under Shopify's cdn.
+  `date-fns` for dates, served as a minified library under Shopify's CDN. The `SignalR` messages are being parsed using its minified CDN version, also hosted under Shopify's CDN. 
 
 ![](assets/en/WidgetNoGokarts.png)
 
