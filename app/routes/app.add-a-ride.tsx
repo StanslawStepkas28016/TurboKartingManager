@@ -20,8 +20,6 @@ export const action: ActionFunction = async ({request}) => {
 	// Extract the form data from the request.
 	const formData = await request.formData();
 
-	console.log(formData, "***REMOVED***");
-
 	// Validate required fields
 	const idGokart = formData.get("idGokart");
 	const rideTime = formData.get("rideTime");
