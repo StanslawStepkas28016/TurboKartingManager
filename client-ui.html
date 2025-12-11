@@ -1,347 +1,334 @@
-<div id="weather-widget" class="weather-weather">
-	<div class="weather-card" id="weather-card" style="display:none;">
-		<div class="weather-row">
-			<img id="weather-icon" class="weather-icon" alt="Ikona pogody" width="56" height="56">
-			<div class="weather-main">
-				<div class="weather-top">
-					<span id="weather-city" class="weather-city">—</span>
-					<span class="weather-dot">•</span>
-					<span id="weather-date" class="weather-date">—</span>
-				</div>
-				<div class="weather-temp">
-					<span id="weather-t" class="weather-t">--</span><span class="weather-unit">°C</span>
-				</div>
-				<div id="weather-desc" class="weather-desc">—</div>
-			</div>
-		</div>
-
-		<div class="weather-stats">
-			<div class="weather-chip">
-				<span id="label-feels">Odczuwalna</span><strong><span id="weather-feel">--</span>°C</strong>
-			</div>
-			<div class="weather-chip">
-				<span id="label-humidity">Wilgotność</span><strong><span id="weather-hum">--</span>%</strong>
-			</div>
-			<div class="weather-chip">
-				<span id="label-wind">Wiatr</span><strong><span id="weather-wind">--</span> m/s</strong>
-			</div>
-		</div>
-	</div>
-
-	<div id="weather-loading" class="weather-loading">Ładowanie pogody…</div>
-	<div id="weather-error" class="weather-error" style="display:none;">Nie udało się pobrać danych o pogodzie</div>
-</div>
-
 <style>
-	.weather-weather {
-		--accent: #000000;
-		--ink: #0e0e0e;
-		--muted: rgba(0, 0, 0, .62);
-		--soft: rgba(0, 0, 0, .08);
-		--chip: rgba(0, 0, 0, .04);
+	@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
 
-		--card-w: min(960px, 96vw);
-		--radius: 26px;
-		--pad: 36px;
-
-		margin: 56px auto;
-		width: var(--card-w);
-		color: var(--ink) !important;
-		font: 20px/1.7 "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-		letter-spacing: .2px;
+	body {
+		font-family: 'Inter', sans-serif;
 	}
 
-	.weather-card {
-		background: #fff !important;
-		border: 1px solid #000000 !important;
-		border-radius: var(--radius);
-		padding: var(--pad);
-		box-shadow: 0 20px 60px rgba(0, 0, 0, .12),
-		0 2px 10px rgba(0, 0, 0, .04) !important;
-		transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease;
-	}
-
-	.weather-card:hover {
-		transform: translateY(-6px);
-		box-shadow: 0 28px 72px rgba(0, 0, 0, .16),
-		0 6px 16px rgba(0, 0, 0, .06) !important;
-		border-color: rgba(0, 0, 0, .14) !important;
-	}
-
-	.weather-row {
-		display: flex;
-		gap: 28px;
+	.traffic-data {
 		align-items: center;
-	}
-
-	.weather-icon {
-		flex: 0 0 auto;
-		width: 120px;
-		height: 120px;
-		filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .18));
-	}
-
-	.weather-main {
-		flex: 1;
-		min-width: 0;
-	}
-
-	.weather-top {
-		display: flex;
-		gap: 14px;
-		align-items: baseline;
-		color: var(--muted);
-		font-size: 22px;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-
-	.weather-city {
-		font-weight: 800;
-		color: var(--accent);
-		font-size: 24px;
-		letter-spacing: .3px;
-	}
-
-	.weather-dot {
-		opacity: .45;
-	}
-
-	.weather-date {
-		opacity: .8;
-	}
-
-	.weather-temp {
-		display: flex;
-		align-items: baseline;
-		gap: 10px;
-		margin-top: 12px;
-	}
-
-	.weather-t {
-		font-size: 78px;
-		font-weight: 900;
-		color: var(--accent);
-		line-height: 1;
-		letter-spacing: -1px;
-	}
-
-	.weather-unit {
-		font-size: 32px;
-		opacity: .85;
-	}
-
-	.weather-desc {
-		text-transform: capitalize;
-		color: var(--muted);
-		margin-top: 12px;
-		font-size: 24px;
-	}
-
-	.weather-stats {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 22px;
-		margin-top: 34px;
-	}
-
-	.weather-chip {
-		background: var(--chip);
-		border: 1px solid var(--soft);
-		border-radius: 16px;
-		padding: 20px 22px;
-		transition: background .3s ease, transform .2s ease, border-color .3s ease, box-shadow .3s ease;
-		box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .04);
-	}
-
-	.weather-chip:hover {
-		background: color-mix(in oklab, var(--accent) 14%, white);
-		border-color: color-mix(in oklab, var(--accent) 45%, rgba(0, 0, 0, .18));
-		transform: translateY(-3px);
-		box-shadow: 0 8px 18px rgba(0, 0, 0, .08);
-	}
-
-	.weather-chip span {
-		display: block;
-		font-size: 15px;
-		color: var(--muted);
-		margin-bottom: 6px;
-	}
-
-	.weather-chip strong {
-		font-size: 24px;
-		color: var(--ink);
-	}
-
-	.weather-loading,
-	.weather-error {
-		padding: 18px;
 		text-align: center;
-		border-radius: 16px;
-		font-size: 18px;
+		padding: 100px;
 	}
 
-	.weather-loading {
-		color: var(--ink);
-		background: #f6f6f6;
-		border: 1px dashed rgba(0, 0, 0, .18);
+	#gokart-image {
+		width: 500px !important;
+		height: 500px !important;
+		max-width: 500px !important;
+		max-height: 500px !important;
+		object-fit: contain;
+		display: block;
+		margin: 0 auto;
 	}
 
-	.weather-error {
-		color: #b40000;
-		background: #ffeaea;
-		border: 1px solid #ffc0c0;
+	#refresh-button-container {
+		padding-bottom: 40px;
+		margin-top: -30px;
 	}
 
-	@media (max-width: 600px) {
-		.weather-icon {
-			width: 80px;
-			height: 80px;
+	#refresh-button {
+		appearance: button;
+		backface-visibility: hidden;
+		background-color: rgb(255, 64, 83);
+		border-radius: 6px;
+		border-width: 0;
+		box-shadow: rgba(50, 50, 93, .1) 0 0 0 1px inset, rgba(50, 50, 93, .1) 0 2px 5px 0, rgba(0, 0, 0, .07) 0 1px 1px 0;
+		box-sizing: border-box;
+		color: #fff;
+		cursor: pointer;
+		font-family: -apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Ubuntu, sans-serif;
+		font-size: 100%;
+		height: 44px;
+		line-height: 1.15;
+		margin: 12px 0 0;
+		outline: none;
+		overflow: hidden;
+		padding: 0 25px;
+		position: relative;
+		text-align: center;
+		text-transform: none;
+		transform: translateZ(0);
+		transition: all .2s, box-shadow .08s ease-in;
+	}
+
+	.grayscale {
+		filter: grayscale(100%);
+		opacity: 0.6;
+	}
+
+	.gokarts-text {
+		font-size: 32px;
+		color: gray;
+		margin: 50px;
+	}
+
+	table {
+		width: 100%;
+		border-collapse: collapse;
+		margin: 0 auto;
+		background: white;
+		border: 1px solid lightgray;
+	}
+
+	th, td {
+		border: 1px solid lightgray;
+		padding: 20px;
+		text-align: left;
+	}
+
+	th {
+		background-color: #f5f5f5;
+		color: #666;
+		font-size: 14px;
+	}
+
+	td {
+		color: #333;
+		font-size: 15px;
+	}
+
+	@media (max-width: 768px) {
+		.traffic-data {
+			padding: 20px;
 		}
 
-		.weather-t {
-			font-size: 52px;
+		#gokart-image {
+			width: 100% !important;
+			height: auto !important;
+			max-width: 300px !important;
 		}
 
-		.weather-stats {
-			grid-template-columns: 1fr 1fr;
+		.gokarts-text {
+			font-size: 20px;
+			margin: 30px 0;
+		}
+
+		table thead {
+			display: none;
+		}
+
+		table, tbody, tr, td {
+			display: block;
+			width: 100%;
+		}
+
+		table {
+			border: 0px;
+		}
+
+		tr {
+			margin-bottom: 20px;
+			border: 1px solid lightgray;
+			border-radius: 8px;
+			overflow: hidden;
+			background: white;
+		}
+
+		td {
+			border: none;
+			border-bottom: 1px solid #f0f0f0;
+			padding: 12px 15px;
+			text-align: right;
+			position: relative;
+			padding-left: 50%;
+		}
+
+		td:last-child {
+			border-bottom: none;
+		}
+
+		td:before {
+			content: attr(data-label);
+			position: absolute;
+			left: 15px;
+			font-weight: 600;
+			color: #666;
+			text-align: left;
+		}
+
+		/* First row styling */
+		td:first-child {
+			background-color: #f5f5f5;
+			font-weight: 600;
+			font-size: 16px;
 		}
 	}
 </style>
 
+<div class="real-time-traffic-section">
+	<div class="traffic-data">
+		<img
+			id="gokart-image"
+			src="{{ 'gokart-client-ui-image.jpg' | asset_url }}"
+			alt="Gokart image"
+			width="500"
+			height="500"
+		>
+		<p id="gokarts-text" class="gokarts-text"></p>
+		<div id="refresh-button-container"></div>
+		<div id="traffic-table-container"></div>
+	</div>
+</div>
+
+<script src="{{ 'signalr.min.js' | asset_url }}" defer></script>
+<script src="{{ 'date-fns.min.js' | asset_url }}" defer></script>
+<script src="{{ 'date-fns-pl-locale.min.js' | asset_url }}" defer></script>
+
 <script>
-	const API_KEY = '1f4a60bfd158d5d7d477d8e6c9168c92';
-	const CONFIG = {
-		city: '{{ section.settings.city }}',
-		country: '{{ section.settings.country }}',
-		units: 'metric',
-		lang: '{{ section.settings.lang }}',
-	};
+	const baseUrl = 'https://api-dotnet.turbokarting.co';
 
-	function setLabelTexts() {
-		const elFeels = document.getElementById('label-feels');
-		const elHum = document.getElementById('label-humidity');
-		const elWind = document.getElementById('label-wind');
+	//const baseUrl = 'https://unpulverized-chara-unvulnerable.ngrok-free.dev';
 
-		if (elFeels) elFeels.textContent = {
-		{
-			"weather-widget.feels-like" | t
-		}
-	}
-		;
-		if (elHum) elHum.textContent = {
-		{
-			"weather-widget.humidity" | t
-		}
-	}
-		;
-		if (elWind) elWind.textContent = {
-		{
-			"weather-widget.wind" | t
-		}
-	}
-		;
-	}
+	async function startSignalRConnection() {
+		// Start the signalr hub connection.
 
-	function themeBy(main) {
-		const map = {
-			Clear: ['#0ea5e9', '#2563eb'],
-			Clouds: ['#4f46e5', '#7c3aed'],
-			Rain: ['#475569', '#334155'],
-			Snow: ['#60a5fa', '#93c5fd'],
-			Mist: ['#334155', '#475569'],
-			Fog: ['#334155', '#475569'],
-			Drizzle: ['#64748b', '#475569'],
-			Thunderstorm: ['#1f2937', '#111827'],
-		};
-		return map[main] || map.Clouds;
+		const signalrConnection = new signalR.HubConnectionBuilder()
+			.withUrl(`${baseUrl}/turbo-karting-app-hub`)
+			.withAutomaticReconnect()
+			.build();
+
+		await signalrConnection.start();
+
+		// Listen for events and display them to client.
+		signalrConnection.on('ReceiveRideAdded', (message) => {
+			const buttonContainer = document.getElementById('refresh-button-container');
+
+			buttonContainer.innerHTML = `
+				<button
+					id="refresh-button"
+					onClick="window.location.reload();"
+				>
+					{{ 'real-time-traffic.receive-ride-added' | t }}
+				</button>
+			`;
+		});
+
+		signalrConnection.on('ReceiveRideModified', (message) => {
+			const buttonContainer = document.getElementById('refresh-button-container');
+
+			buttonContainer.innerHTML = `
+				<button
+					id="refresh-button"
+					onClick="window.location.reload();"
+				>
+					{{ 'real-time-traffic.receive-ride-data-changed' | t }}
+				</button>
+			`;
+		});
 	}
 
-	async function getWeather() {
-		setLabelTexts();
-		const elLoad = document.getElementById('weather-loading');
-		const elCard = document.getElementById('weather-card');
-		const elErr = document.getElementById('weather-error');
+	async function getTraffic() {
+		const page = 1;
+		const pageSize = 20;
+		const url = `${baseUrl}/api/rides/client-ui?Page=${page}&PageSize=${pageSize}`;
 
 		try {
-			const url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(
-				CONFIG.city
-			)},${encodeURIComponent(CONFIG.country)}&units=${CONFIG.units}&lang=${CONFIG.lang}&appid=${API_KEY}`;
-
-			const r = await fetch(url);
-
-			if (!r.ok) {
-				throw new Error('HTTP ' + r.status);
-			}
-
-			const d = await r.json();
-
-			document.getElementById('weather-city').textContent = `${d.name}`;
-			document.getElementById('weather-date').textContent = new Date().toLocaleDateString(CONFIG.lang, {
-				weekday: 'long',
-				day: 'numeric',
-				month: 'long',
+			const response = await fetch(url, {
+				headers: {
+					'ngrok-skip-browser-warning': 'true',
+				},
 			});
-			document.getElementById('weather-t').textContent = Math.round(d.main.temp);
-			document.getElementById('weather-feel').textContent = Math.round(d.main.feels_like);
-			document.getElementById('weather-hum').textContent = d.main.humidity ?? '—';
-			document.getElementById('weather-wind').textContent = (d.wind?.speed ?? 0).toFixed(1);
-			document.getElementById('weather-desc').textContent = d.weather?.[0]?.description || '';
 
-			const icon = d.weather?.[0]?.icon;
+			// Parse to JSON.
+			const data = await response.json();
 
-			if (icon) {
-				const img = document.getElementById('weather-icon');
-				img.src = `https://openweathermap.org/img/wn/${icon}@2x.png`;
-				img.alt = d.weather?.[0]?.description || 'Weather icon';
+			// Set gokarts count and the grayscale of the image.
+			const gokartsText = document.getElementById('gokarts-text');
+			const gokartImage = document.getElementById('gokart-image');
+
+			if (data.totalCount > 0) {
+				gokartImage.classList.remove('grayscale');
+
+				if (Shopify.locale === 'pl') {
+					if (data.totalCount === 1) {
+						gokartsText.innerText = `{{ 'real-time-traffic.pt-1' | t }} ${data.totalCount} {{ 'real-time-traffic.pt-2-1' | t }}`;
+					} else if (data.totalCount >= 2 && data.totalCount <= 4) {
+						gokartsText.innerText = `{{ 'real-time-traffic.pt-1-2-4' | t }} ${data.totalCount} {{ 'real-time-traffic.pt-2-2-4' | t }}`;
+					} else {
+						gokartsText.innerText = `{{ 'real-time-traffic.pt-1' | t }} ${data.totalCount} {{ 'real-time-traffic.pt-2-rest' | t }}`;
+					}
+				} else {
+					if (data.totalCount === 1) {
+						gokartsText.innerText = `{{ 'real-time-traffic.pt-1' | t }} ${data.totalCount} {{ 'real-time-traffic.pt-2-1' | t }}`;
+					} else {
+						gokartsText.innerText = `{{ 'real-time-traffic.pt-1-2-4' | t }} ${data.totalCount} {{ 'real-time-traffic.pt-2-rest' | t }}`;
+					}
+				}
+
+				// Get the dom element.
+				const table = document.getElementById('traffic-table-container');
+
+				// Set items for table.
+				if (data.totalCount > 0) {
+					table.innerHTML = `
+						<table id="traffic-table" class="traffic-table">
+							<thead>
+							<tr>
+								<th>{{ 'real-time-traffic.number-on-gokart' | t }}</th>
+								<th>{{ 'real-time-traffic.horsepower-per-ride' | t }}</th>
+								<th>{{ 'real-time-traffic.ride-time' | t}}</th>
+								<th>{{ 'real-time-traffic.employee-note' | t }}</th>
+							</tr>
+							</thead>
+						</table>
+					`;
+
+					const trafficTable = document.getElementById('traffic-table');
+
+					data.items.map((item) => {
+						trafficTable.innerHTML += `
+							<tr>
+								<td data-label="{{ 'real-time-traffic.number-on-gokart' | t }}">${item.number}</td>
+								<td data-label="{{ 'real-time-traffic.horsepower-per-ride' | t }}">
+									${item.horsePowerPerRide}
+								</td>
+								<td data-label="{{  'real-time-traffic.ride-time' | t}}">
+									${dateFns.format(new Date(item.rideStartTime), 'PPp', {
+										locale: Shopify.locale === 'en' ? dateFns.locale.en : dateFns.locale.pl,
+									})}
+								</td>
+								<td data-label="{{ 'real-time-traffic.employee-note' | t }}">${item.employeeNote}</td>
+							</tr>
+						`;
+					});
+				}
+			} else {
+				gokartImage.classList.add('grayscale');
+				gokartsText.innerText = `{{ "real-time-traffic.no-gokarts-on-the-track" | t }}`;
 			}
-
-			const root = document.querySelector('.weather-card');
-			root.style.background = 'linear-gradient(180deg, #0d0d0d, #1a1a1a)';
-
-			elLoad.style.display = 'none';
-			elCard.style.display = 'block';
-		} catch (e) {
-			console.error(e);
-			elLoad.style.display = 'none';
-			elErr.style.display = 'block';
+		} catch (error) {
+			console.error('Error fetching gokarts:', error);
+			document.getElementById('gokarts-text').textContent = `{{ 'real-time-traffic.server-not-active' | t }}`;
 		}
 	}
 
 	if (document.readyState === 'loading') {
-		document.addEventListener('DOMContentLoaded', getWeather);
+		document.addEventListener('DOMContentLoaded', async () => {
+			await getTraffic();
+			await startSignalRConnection();
+		});
 	} else {
-		getWeather();
+		getTraffic();
 	}
 </script>
 
 {% schema %}
 {
-"name": "Widget Pogody",
+"name": "Real Time Traffic",
+"tag": "section",
+"class": "section-real-time-traffic",
 "settings": [
 {
 "type": "text",
-"id": "city",
-"label": "Miasto",
-"default": "Warsaw",
-"info": "Nazwa miasta po angielsku"
-},
-{
-"type": "text",
-"id": "country",
-"label": "Kod kraju",
-"default": "PL",
-"info": "Dwuliterowy kod kraju (PL, GB, itp.)"
-},
-{
-"type": "text",
-"id": "lang",
-"label": "Język",
-"default": "pl",
-"info": "Kod języka (pl, en)"
+"id": "heading",
+"label": "Section Heading",
+"default": "Live Traffic Data"
 }
 ],
-"presets": [{ "name": "Widget Pogody" }]
+"presets": [
+{
+"name": "Real Time Traffic"
+}
+]
 }
 {% endschema %}
